@@ -1,0 +1,42 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma" // Good custom output path!
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Employee {
+  id               Int            @id @default(autoincrement())
+  name             String
+  department       String
+  role             String
+  joiningDate      DateTime // Use DateTime for proper date handling
+  status           EmployeeStatus @default(ACTIVE)
+  performanceScore Int? // Bonus field – perfect
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Optional: Add unique name if business rules require it
+  // @@unique([name])
+
+  // Indexes for performance
+  @@index([name])
+  @@index([department])
+  @@index([role])
+  @@index([status])
+  @@index([joiningDate(sort: Desc)]) // Often sort newest first
+  @@index([department, status])
+  @@index([status, joiningDate(sort: Desc)])
+  // Suggested: Add full-text search index for global search (name, department, role)
+  @@fulltext([name, department, role])
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ARCHIVED
+}
